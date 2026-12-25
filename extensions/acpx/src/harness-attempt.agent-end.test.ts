@@ -5460,7 +5460,6 @@ describe("runAcpHarnessAttempt before_agent_finalize", () => {
 
     expect(result.terminal).toEqual({ kind: "ok" });
     expect(result.beforeAgentFinalizeRevisionReason).toBe("Cite the command output.");
-    // The rejected draft never leaves the harness.
     expect(onAgentEvent.mock.calls.filter(([event]) => event.stream === "assistant")).toEqual([]);
     expect(onPartialReply).not.toHaveBeenCalled();
     expect(result.assistantTranscriptOwned).toBeUndefined();
@@ -6146,7 +6145,6 @@ describe("runAcpHarnessAttempt before_agent_finalize", () => {
     },
   );
 
-  // Stops the turn while the hook still holds its verdict; the caller decides when it answers.
   async function stopDuringVerdict(input: Record<string, unknown> = {}) {
     replyStream("Draft answer.");
     const verdict = createDeferred<Record<string, unknown>>();
@@ -6173,7 +6171,6 @@ describe("runAcpHarnessAttempt before_agent_finalize", () => {
         5_000,
       );
       expect((await attempt).terminal).toEqual({ kind: "aborted", source: "external" });
-      // The same session takes the next chat while the old handler is still pending.
       expect((await runAttempt(makeInput({ runId: "run-2" }))).terminal).toEqual({ kind: "ok" });
     } finally {
       verdict.resolve({ action: "continue" });
@@ -6192,7 +6189,6 @@ describe("runAcpHarnessAttempt before_agent_finalize", () => {
       onPartialReply,
     });
     try {
-      // The turn has already ended when the verdict arrives.
       await vi.waitFor(
         () => expect(settled, "settles before the verdict").toHaveBeenCalled(),
         5_000,
